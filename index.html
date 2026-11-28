@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LY vagy J?</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    background:#eef2f7;
+    margin:0;
+    padding:20px;
+    text-align:center;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+}
+
+h1{
+    color:#1f3c88;
+}
+
+.info{
+    display:flex;
+    justify-content:center;
+    gap:30px;
+    flex-wrap:wrap;
+    margin:20px 0;
+    font-size:1.1rem;
+    font-weight:bold;
+}
+
+#word{
+    font-size:3rem;
+    margin:50px 0;
+    min-height:80px;
+    font-weight:bold;
+}
+
+button{
+    border:none;
+    border-radius:15px;
+    padding:20px 60px;
+    margin:10px;
+    cursor:pointer;
+    font-size:2rem;
+    font-weight:bold;
+}
+
+.ly{
+    background:#1976d2;
+    color:white;
+}
+
+.j{
+    background:#ef6c00;
+    color:white;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.correct{
+    color:green;
+}
+
+.wrong{
+    color:red;
+}
+
+#message{
+    min-height:40px;
+    font-size:1.2rem;
+}
+
+#endScreen{
+    display:none;
+}
+
+.resultBox{
+    background:white;
+    padding:25px;
+    border-radius:20px;
+    box-shadow:0 0 15px rgba(0,0,0,.15);
+}
+
+#mistakes{
+    text-align:left;
+    display:inline-block;
+}
+
+.progressBar{
+    width:100%;
+    height:30px;
+    background:#ddd;
+    border-radius:15px;
+    overflow:hidden;
+    margin-top:15px;
+}
+
+.progressFill{
+    height:100%;
+    background:#4caf50;
+    color:white;
+    font-weight:bold;
+    line-height:30px;
+    text-align:center;
+}
+
+.smallBtn{
+    background:#2e7d32;
+    color:white;
+    font-size:1rem;
+    padding:12px 25px;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div id="gameScreen">
+
+<h1> LY vagy J?</h1>
+
+<div class="info">
+    <div> Jó: <span id="correct">0</span></div>
+    <div> Rossz: <span id="wrong">0</span></div>
+    <div> Kérdés: <span id="progress">1</span>/10</div>
+</div>
+
+<div id="word"></div>
+
+<div>
+    <button class="ly" onclick="guess('ly')">LY</button>
+    <button class="j" onclick="guess('j')">J</button>
+</div>
+
+<div id="message"></div>
+
+</div>
+
+<div id="endScreen">
+
+<div class="resultBox">
+
+<h2> Kör vége</h2>
+
+<div id="summary"></div>
+
+<div class="progressBar">
+    <div id="bigProgress" class="progressFill"></div>
+</div>
+
+<h3>Elhibázott szavak</h3>
+
+<ul id="mistakes"></ul>
+
+<br><br>
+
+<button class="smallBtn" onclick="startRound()">
+Következő 10 kérdés
+</button>
+
+<button class="smallBtn" onclick="restartWholeGame()">
+Nagy kör újrakezdése
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const QUESTION_COUNT = 10;
+
+/* MINTALISTA */
+const WORDS = [
+    {word:"aggályos",answer:"ly"},
+{word:"aggályoskodik",answer:"ly"},
+{word:"akadály",answer:"ly"},
+{word:"akadályverseny",answer:"ly"},
+{word:"akármilyen",answer:"ly"},
+{word:"amely",answer:"ly"},
+{word:"amilyen",answer:"ly"},
+{word:"apály",answer:"ly"},
+{word:"aszály",answer:"ly"},
+{word:"autópálya",answer:"ly"},
+{word:"bagoly",answer:"ly"},
+{word:"bármely",answer:"ly"},
+{word:"bazsalyog",answer:"ly"},
+{word:"befolyásos",answer:"ly"},
+{word:"begolyózik",answer:"ly"},
+{word:"béklyó",answer:"ly"},
+{word:"bélyeg",answer:"ly"},
+{word:"bélyegző",answer:"ly"},
+{word:"bivaly",answer:"ly"},
+{word:"bivalyerős",answer:"ly"},
+{word:"boglya",answer:"ly"},
+{word:"boly",answer:"ly"},
+{word:"bolygat",answer:"ly"},
+{word:"bolygó",answer:"ly"},
+{word:"bolyhos",answer:"ly"},
+{word:"bolyong",answer:"ly"},
+{word:"borbély",answer:"ly"},
+{word:"bögöly",answer:"ly"},
+{word:"bögölycsípés",answer:"ly"},
+{word:"cikkely",answer:"ly"},
+{word:"coboly",answer:"ly"},
+{word:"csekély",answer:"ly"},
+{word:"cserépkályha",answer:"ly"},
+{word:"csermely",answer:"ly"},
+{word:"csigolya",answer:"ly"},
+{word:"csuklya",answer:"ly"},
+{word:"dagály",answer:"ly"},
+{word:"datolya",answer:"ly"},
+{word:"dereglye",answer:"ly"},
+{word:"derelye",answer:"ly"},
+{word:"dölyfös",answer:"ly"},
+{word:"egyensúlyoz",answer:"ly"},
+{word:"egyfolytában",answer:"ly"},
+{word:"elhelyez",answer:"ly"},
+{word:"elhelyezkedik",answer:"ly"},
+{word:"elmosolyodik",answer:"ly"},
+{word:"elsősegély",answer:"ly"},
+{word:"elsüllyed",answer:"ly"},
+{word:"émelyeg",answer:"ly"},
+{word:"engedély",answer:"ly"},
+{word:"ereklye",answer:"ly"},
+{word:"erélyes",answer:"ly"},
+{word:"erkély",answer:"ly"},
+{word:"esélyes",answer:"ly"},
+{word:"estély",answer:"ly"},
+{word:"esztergályos",answer:"ly"},
+{word:"évfolyam",answer:"ly"},
+{word:"fáklya",answer:"ly"},
+{word:"fekhely",answer:"ly"},
+{word:"felbélyegzett",answer:"ly"},
+{word:"felbolydul",answer:"ly"},
+{word:"félhomály",answer:"ly"},
+{word:"fertály",answer:"ly"},
+{word:"fertályóra",answer:"ly"},
+{word:"fogoly",answer:"ly"},
+{word:"folyam",answer:"ly"},
+{word:"folyamatos",answer:"ly"},
+{word:"folyékony",answer:"ly"},
+{word:"folyik",answer:"ly"},
+{word:"folyjon",answer:"ly"},
+{word:"folyó",answer:"ly"},
+{word:"folyóírás",answer:"ly"},
+{word:"folyóirat",answer:"ly"},
+{word:"folyondár",answer:"ly"},
+{word:"folyosó",answer:"ly"},
+{word:"folytat",answer:"ly"},
+{word:"folytatás",answer:"ly"},
+{word:"folyton-folyvást",answer:"ly"},
+{word:"folytonosan",answer:"ly"},
+{word:"fortélyos",answer:"ly"},
+{word:"furulya",answer:"ly"},
+{word:"gálya",answer:"ly"},
+{word:"gally",answer:"ly"},
+{word:"gereblye",answer:"ly"},
+{word:"gerely",answer:"ly"},
+{word:"gerelyhajítás",answer:"ly"},
+{word:"Gergely",answer:"ly"},
+{word:"gólya",answer:"ly"},
+{word:"gólyabál",answer:"ly"},
+{word:"gólyafészek",answer:"ly"},
+{word:"gólyahír",answer:"ly"},
+{word:"gólyaláb",answer:"ly"},
+{word:"gólyatábor",answer:"ly"},
+{word:"golyhó",answer:"ly"},
+{word:"golyó",answer:"ly"},
+{word:"golyóbis",answer:"ly"},
+{word:"golyóstoll",answer:"ly"},
+{word:"gomblyuk",answer:"ly"},
+{word:"gombolyag",answer:"ly"},
+{word:"gombolyít",answer:"ly"},
+{word:"gomolya",answer:"ly"},
+{word:"gomolyfelhő",answer:"ly"},
+{word:"gomolyog",answer:"ly"},
+{word:"gömbölyű",answer:"ly"},
+{word:"görkorcsolya",answer:"ly"},
+{word:"gulya",answer:"ly"},
+{word:"gulyás",answer:"ly"},
+{word:"gulyásleves",answer:"ly"},
+{word:"hangyaboly",answer:"ly"},
+{word:"harkály",answer:"ly"},
+{word:"hely",answer:"ly"},
+{word:"helybenhagy",answer:"ly"},
+{word:"helyesbít",answer:"ly"},
+{word:"helyesírás",answer:"ly"},
+{word:"helyett",answer:"ly"},
+{word:"helyettes",answer:"ly"},
+{word:"helyez",answer:"ly"},
+{word:"helyezett",answer:"ly"},
+{word:"helyezkedik",answer:"ly"},
+{word:"helyhatározó",answer:"ly"},
+{word:"helyiség",answer:"ly"},
+{word:"helyrehoz",answer:"ly"},
+{word:"helység",answer:"ly"},
+{word:"helyszűke",answer:"ly"},
+{word:"helytálló",answer:"ly"},
+{word:"helytelen",answer:"ly"},
+{word:"helyzet",answer:"ly"},
+{word:"hógolyó",answer:"ly"},
+{word:"hókristály",answer:"ly"},
+{word:"hólyag",answer:"ly"},
+{word:"hólyagos",answer:"ly"},
+{word:"homályos",answer:"ly"},
+{word:"hópehely",answer:"ly"},
+{word:"hömpölyög",answer:"ly"},
+{word:"hüvelyk",answer:"ly"},
+{word:"ibolya",answer:"ly"},
+{word:"Ibolya",answer:"ly"},
+{word:"ibolyaillatú",answer:"ly"},
+{word:"ily",answer:"ly"},
+{word:"ilyen",answer:"ly"},
+{word:"ilyesmi",answer:"ly"},
+{word:"játékszenvedély",answer:"ly"},
+{word:"jégpálya",answer:"ly"},
+{word:"jókedélyű",answer:"ly"},
+{word:"kályha",answer:"ly"},
+{word:"kályhacső",answer:"ly"},
+{word:"kalyiba",answer:"ly"},
+{word:"Károly",answer:"ly"},
+{word:"karvaly",answer:"ly"},
+{word:"kastély",answer:"ly"},
+{word:"kedély",answer:"ly"},
+{word:"kedélyes",answer:"ly"},
+{word:"kehely",answer:"ly"},
+{word:"keselyű",answer:"ly"},
+{word:"kétely",answer:"ly"},
+{word:"kevély",answer:"ly"},
+{word:"kilyuggat",answer:"ly"},
+{word:"kilyukad",answer:"ly"},
+{word:"király",answer:"ly"},
+{word:"királyfi",answer:"ly"},
+{word:"királyjelölt",answer:"ly"},
+{word:"királykisasszony",answer:"ly"},
+{word:"királynő",answer:"ly"},
+{word:"királyság",answer:"ly"},
+{word:"királyválasztás",answer:"ly"},
+{word:"kisestélyi",answer:"ly"},
+{word:"kiszipolyoz",answer:"ly"},
+{word:"komoly",answer:"ly"},
+{word:"korcsolya",answer:"ly"},
+{word:"korcsolyázik",answer:"ly"},
+{word:"kovácsműhely",answer:"ly"},
+{word:"kölyök",answer:"ly"},
+{word:"könyvmoly",answer:"ly"},
+{word:"kristály",answer:"ly"},
+{word:"kristálycukor",answer:"ly"},
+{word:"kristálycsillár",answer:"ly"},
+{word:"kristálygömb",answer:"ly"},
+{word:"kristálytiszta",answer:"ly"},
+{word:"lakályos",answer:"ly"},
+{word:"lapály",answer:"ly"},
+{word:"lebélyegez",answer:"ly"},
+{word:"lefolyó",answer:"ly"},
+{word:"lyuggat",answer:"ly"},
+{word:"lyuk",answer:"ly"},
+{word:"lyukas",answer:"ly"},
+{word:"lyukasztó",answer:"ly"},
+{word:"mályva",answer:"ly"},
+{word:"mályvacukor",answer:"ly"},
+{word:"mályvaszínű",answer:"ly"},
+{word:"megakadályoz",answer:"ly"},
+{word:"megtébolyodik",answer:"ly"},
+{word:"mély",answer:"ly"},
+{word:"mélyedés",answer:"ly"},
+{word:"melyik",answer:"ly"},
+{word:"mélység",answer:"ly"},
+{word:"mélységesen",answer:"ly"},
+{word:"Mihály",answer:"ly"},
+{word:"milyen",answer:"ly"},
+{word:"moly",answer:"ly"},
+{word:"molyol",answer:"ly"},
+{word:"molyrágta",answer:"ly"},
+{word:"mosoly",answer:"ly"},
+{word:"mosolygós",answer:"ly"},
+{word:"mulya",answer:"ly"},
+{word:"muskotályos",answer:"ly"},
+{word:"műhely",answer:"ly"},
+{word:"műhelykulcs",answer:"ly"},
+{word:"nagyestélyi",answer:"ly"},
+{word:"nyakcsigolya",answer:"ly"},
+{word:"nyavalya",answer:"ly"},
+{word:"nyoszolya",answer:"ly"},
+{word:"nyugvóhely",answer:"ly"},
+{word:"oldalfolyosó",answer:"ly"},
+{word:"olyan",answer:"ly"},
+{word:"olyasmi",answer:"ly"},
+{word:"olybá",answer:"ly"},
+{word:"olykor",answer:"ly"},
+{word:"Orsolya",answer:"ly"},
+{word:"osztály",answer:"ly"},
+{word:"ölyv",answer:"ly"},
+{word:"pálya",answer:"ly"},
+{word:"pályázat",answer:"ly"},
+{word:"paszuly",answer:"ly"},
+{word:"pehely",answer:"ly"},
+{word:"pehelypaplan",answer:"ly"},
+{word:"pehelysúly",answer:"ly"},
+{word:"petrezselyem",answer:"ly"},
+{word:"pikkely",answer:"ly"},
+{word:"pisztoly",answer:"ly"},
+{word:"pocsolya",answer:"ly"},
+{word:"pólya",answer:"ly"},
+{word:"pulyka",answer:"ly"},
+{word:"pulykaméreg",answer:"ly"},
+{word:"ragályos",answer:"ly"},
+{word:"ráspoly",answer:"ly"},
+{word:"rejtélyes",answer:"ly"},
+{word:"rigolyás",answer:"ly"},
+{word:"rókakölyök",answer:"ly"},
+{word:"rokolya",answer:"ly"},
+{word:"rostély",answer:"ly"},
+{word:"rostélyos",answer:"ly"},
+{word:"segély",answer:"ly"},
+{word:"segélykiáltás",answer:"ly"},
+{word:"sekély",answer:"ly"},
+{word:"selyem",answer:"ly"},
+{word:"selyemmajmocska",answer:"ly"},
+{word:"selyempincsi",answer:"ly"},
+{word:"selyemsál",answer:"ly"},
+{word:"selymes",answer:"ly"},
+{word:"selypít",answer:"ly"},
+{word:"sikoly",answer:"ly"},
+{word:"sirály",answer:"ly"},
+{word:"sólyom",answer:"ly"},
+{word:"súly",answer:"ly"},
+{word:"súlyemelő",answer:"ly"},
+{word:"súlyzó",answer:"ly"},
+{word:"süllyed",answer:"ly"},
+{word:"szabály",answer:"ly"},
+{word:"szabályos",answer:"ly"},
+{word:"szablya",answer:"ly"},
+{word:"szegély",answer:"ly"},
+{word:"székely",answer:"ly"},
+{word:"székhely",answer:"ly"},
+{word:"személy",answer:"ly"},
+{word:"személyesen",answer:"ly"},
+{word:"személyleírás",answer:"ly"},
+{word:"személyzet",answer:"ly"},
+{word:"szemgolyó",answer:"ly"},
+{word:"szemtengelyferdülés",answer:"ly"},
+{word:"szénaboglya",answer:"ly"},
+{word:"szenvedély",answer:"ly"},
+{word:"szenvedélyes",answer:"ly"},
+{word:"szeszély",answer:"ly"},
+{word:"szívélyes",answer:"ly"},
+{word:"támolyog",answer:"ly"},
+{word:"tarsoly",answer:"ly"},
+{word:"tartály",answer:"ly"},
+{word:"tartálykocsi",answer:"ly"},
+{word:"tavaly",answer:"ly"},
+{word:"tébolyító",answer:"ly"},
+{word:"tégely",answer:"ly"},
+{word:"tekintély",answer:"ly"},
+{word:"terebélyes",answer:"ly"},
+{word:"tévelyeg",answer:"ly"},
+{word:"tökély",answer:"ly"},
+{word:"trágyagolyóbis",answer:"ly"},
+{word:"tűzhely",answer:"ly"},
+{word:"ünnepély",answer:"ly"},
+{word:"üveggolyó",answer:"ly"},
+{word:"valamilyen",answer:"ly"},
+{word:"vályog",answer:"ly"},
+{word:"vályú",answer:"ly"},
+{word:"veszély",answer:"ly"},
+{word:"virágkehely",answer:"ly"},
+{word:"vízhólyag",answer:"ly"},
+{word:"vőfély",answer:"ly"},
+{word:"zsálya",answer:"ly"},
+{word:"zsámoly",answer:"ly"},
+{word:"Zselyke",answer:"ly"},
+{word:"zsindely",answer:"ly"},
+
+
+    {word:"ajak",answer:"j"},
+{word:"ajándék",answer:"j"},
+{word:"ajtó",answer:"j"},
+{word:"ájul",answer:"j"},
+{word:"állj",answer:"j"},
+{word:"baj",answer:"j"},
+{word:"báj",answer:"j"},
+{word:"bajnok",answer:"j"},
+{word:"bájos",answer:"j"},
+{word:"bajusz",answer:"j"},
+{word:"banánhéj",answer:"j"},
+{word:"bátyja",answer:"j"},
+{word:"bojt",answer:"j"},
+{word:"bojtár",answer:"j"},
+{word:"bojtos",answer:"j"},
+{word:"borjú",answer:"j"},
+{word:"bújik",answer:"j"},
+{word:"csaj",answer:"j"},
+{word:"csajka",answer:"j"},
+{word:"csatazaj",answer:"j"},
+{word:"dajka",answer:"j"},
+{word:"díj",answer:"j"},
+{word:"duhaj",answer:"j"},
+{word:"égtáj",answer:"j"},
+{word:"éjfél",answer:"j"},
+{word:"éjjel",answer:"j"},
+{word:"éjjeli",answer:"j"},
+{word:"éjszaka",answer:"j"},
+{word:"ejt",answer:"j"},
+{word:"ejtőernyő",answer:"j"},
+{word:"eleje",answer:"j"},
+{word:"eljéje",answer:"j"},
+{word:"éljen!",answer:"j"},
+{word:"fahéj",answer:"j"},
+{word:"faj",answer:"j"},
+{word:"fáj",answer:"j"},
+{word:"fájdalmas",answer:"j"},
+{word:"fájdalom",answer:"j"},
+{word:"fájó",answer:"j"},
+{word:"fej",answer:"j"},
+{word:"fejedelem",answer:"j"},
+{word:"fejel",answer:"j"},
+{word:"fejfa",answer:"j"},
+{word:"fejléc",answer:"j"},
+{word:"fejleszt",answer:"j"},
+{word:"fejlett",answer:"j"},
+{word:"fejlődés",answer:"j"},
+{word:"fejő",answer:"j"},
+{word:"fejszámoló",answer:"j"},
+{word:"fejsze",answer:"j"},
+{word:"fejt",answer:"j"},
+{word:"felejt",answer:"j"},
+{word:"férj",answer:"j"},
+{word:"fojt",answer:"j"},
+{word:"fojtó",answer:"j"},
+{word:"földrajz",answer:"j"},
+{word:"fúrj",answer:"j"},
+{word:"gerjed",answer:"j"},
+{word:"gyapjú",answer:"j"},
+{word:"gyújt",answer:"j"},
+{word:"gyűjt",answer:"j"},
+{word:"gyűjtemény",answer:"j"},
+{word:"haj",answer:"j"},
+{word:"háj",answer:"j"},
+{word:"hajas",answer:"j"},
+{word:"hájas",answer:"j"},
+{word:"hajdan",answer:"j"},
+{word:"hajdú",answer:"j"},
+{word:"hajít",answer:"j"},
+{word:"hajlakk",answer:"j"},
+{word:"hajlam",answer:"j"},
+{word:"hajlandó",answer:"j"},
+{word:"hajlékony",answer:"j"},
+{word:"hajlik",answer:"j"},
+{word:"hajnal",answer:"j"},
+{word:"Hajnalka",answer:"j"},
+{word:"hajó",answer:"j"},
+{word:"hajrá!",answer:"j"},
+{word:"hajt",answer:"j"},
+{word:"hajtás",answer:"j"},
+{word:"haragudj",answer:"j"},
+{word:"háztáji",answer:"j"},
+{word:"héj",answer:"j"},
+{word:"héja",answer:"j"},
+{word:"hüvelykujj",answer:"j"},
+{word:"idején",answer:"j"},
+{word:"időjárás",answer:"j"},
+{word:"ifjú",answer:"j"},
+{word:"íj",answer:"j"},
+{word:"íjász",answer:"j"},
+{word:"ijed",answer:"j"},
+{word:"ijedős",answer:"j"},
+{word:"ijedség",answer:"j"},
+{word:"ijeszt",answer:"j"},
+{word:"jácint",answer:"j"},
+{word:"jaguár",answer:"j"},
+{word:"jaj",answer:"j"},
+{word:"kajak",answer:"j"},
+{word:"kajla",answer:"j"},
+{word:"karaj",answer:"j"},
+{word:"lejjebb",answer:"j"},
+{word:"lejtő",answer:"j"},
+{word:"lejtős",answer:"j"},
+{word:"Lujza",answer:"j"},
+{word:"máj",answer:"j"},
+{word:"Maja",answer:"j"},
+{word:"májas",answer:"j"},
+{word:"majdan",answer:"j"},
+{word:"majdcsak",answer:"j"},
+{word:"május",answer:"j"},
+{word:"méhraj",answer:"j"},
+{word:"moraj",answer:"j"},
+{word:"muszáj",answer:"j"},
+{word:"nefelejcs",answer:"j"},
+{word:"neje",answer:"j"},
+{word:"nejlon",answer:"j"},
+{word:"nenje",answer:"j"},
+{word:"nyáj",answer:"j"},
+{word:"nyájas",answer:"j"},
+{word:"nyújt",answer:"j"},
+{word:"nyújtózik",answer:"j"},
+{word:"óhaj",answer:"j"},
+{word:"óhajt",answer:"j"},
+{word:"óhajtó",answer:"j"},
+{word:"olaj",answer:"j"},
+{word:"olaj(ág)",answer:"j"},
+{word:"olajos",answer:"j"},
+{word:"önfejű",answer:"j"},
+{word:"pajkos",answer:"j"},
+{word:"pajta",answer:"j"},
+{word:"pajtás",answer:"j"},
+{word:"pajzs",answer:"j"},
+{word:"papagáj",answer:"j"},
+{word:"papagáj",answer:"j"},
+{word:"paraj",answer:"j"},
+{word:"raj",answer:"j"},
+{word:"rajong",answer:"j"},
+{word:"rajt",answer:"j"},
+{word:"rajta",answer:"j"},
+{word:"rajz",answer:"j"},
+{word:"rejt",answer:"j"},
+{word:"rejtvény",answer:"j"},
+{word:"ricsaj",answer:"j"},
+{word:"rőhej",answer:"j"},
+{word:"rojtos",answer:"j"},
+{word:"saját",answer:"j"},
+{word:"sajnál",answer:"j"},
+{word:"sajnos",answer:"j"},
+{word:"sajog",answer:"j"},
+{word:"sajt",answer:"j"},
+{word:"sajtó",answer:"j"},
+{word:"sajtos",answer:"j"},
+{word:"sarj",answer:"j"},
+{word:"sarjad",answer:"j"},
+{word:"sejt",answer:"j"},
+{word:"sejtelmes",answer:"j"},
+{word:"selejt",answer:"j"},
+{word:"sóhaj",answer:"j"},
+{word:"spájz",answer:"j"},
+{word:"sújt",answer:"j"},
+{word:"száj",answer:"j"},
+{word:"szíj",answer:"j"},
+{word:"szilaj",answer:"j"},
+{word:"szomjas",answer:"j"},
+{word:"táj",answer:"j"},
+{word:"tájékozódás",answer:"j"},
+{word:"tajtékozik",answer:"j"},
+{word:"talaj",answer:"j"},
+{word:"tarajos",answer:"j"},
+{word:"taréj",answer:"j"},
+{word:"tej",answer:"j"},
+{word:"tejes",answer:"j"},
+{word:"tejföl",answer:"j"},
+{word:"tejút",answer:"j"},
+{word:"teljes",answer:"j"},
+{word:"teljesít",answer:"j"},
+{word:"teljesítmény",answer:"j"},
+{word:"teteje",answer:"j"},
+{word:"tojás",answer:"j"},
+{word:"Tokaj",answer:"j"},
+{word:"tolvaj",answer:"j"},
+{word:"tuja",answer:"j"},
+{word:"tulajdon",answer:"j"},
+{word:"új",answer:"j"},
+{word:"újdonság",answer:"j"},
+{word:"újév",answer:"j"},
+{word:"újító",answer:"j"},
+{word:"ujj",answer:"jj"},
+{word:"ujjatlan",answer:"jj"},
+{word:"ujjnyi",answer:"jj"},
+{word:"újra",answer:"j"},
+{word:"újság",answer:"j"},
+{word:"vaj",answer:"j"},
+{word:"váj",answer:"j"},
+{word:"vajas",answer:"j"},
+{word:"vájat",answer:"j"},
+{word:"vajda",answer:"j"},
+{word:"vajon",answer:"j"},
+{word:"varjú",answer:"j"},
+{word:"verejték",answer:"j"},
+{word:"zaj",answer:"j"},
+{word:"zajongó",answer:"j"},
+{word:"zajos",answer:"j"},
+{word:"zsivaj",answer:"j"}
+
+
+];
+
+/* Minden szóhoz tanulási számláló */
+
+let words = WORDS.map(w => ({
+    ...w,
+    successCount: 0
+}));
+
+let deck = [];
+let current;
+let currentItem;
+
+let asked = 0;
+let correct = 0;
+let wrong = 0;
+let mistakes = [];
+
+function createQuestion(item){
+
+    let shown;
+
+    if(item.answer==="ly"){
+
+        const pos =
+            item.word.toLowerCase().indexOf("ly");
+
+        shown =
+            item.word.substring(0,pos) +
+            "_" +
+            item.word.substring(pos+2);
+
+    }else{
+
+        const pos =
+            item.word.toLowerCase().indexOf("j");
+
+        shown =
+            item.word.substring(0,pos) +
+            "_" +
+            item.word.substring(pos+1);
+    }
+
+    return{
+        shown:shown,
+        full:item.word,
+        answer:item.answer
+    };
+}
+
+function startRound(){
+
+    const remainingWords =
+        words.filter(w => w.successCount < 2);
+
+    if(remainingWords.length === 0){
+        finishWholeGame();
+        return;
+    }
+
+    deck =
+        [...remainingWords]
+        .sort(() => Math.random() - 0.5)
+        .slice(
+            0,
+            Math.min(
+                QUESTION_COUNT,
+                remainingWords.length
+            )
+        );
+
+    asked = 0;
+    correct = 0;
+    wrong = 0;
+    mistakes = [];
+
+    document.getElementById("correct").textContent = 0;
+    document.getElementById("wrong").textContent = 0;
+
+    document.getElementById("gameScreen").style.display =
+        "block";
+
+    document.getElementById("endScreen").style.display =
+        "none";
+
+    nextQuestion();
+}
+
+function nextQuestion(){
+
+    if(asked >= deck.length){
+        finishRound();
+        return;
+    }
+
+    currentItem = deck[asked];
+
+    current =
+        createQuestion(currentItem);
+
+    document.getElementById("word").textContent =
+        current.shown;
+
+    document.getElementById("progress").textContent =
+        asked + 1;
+
+    document.getElementById("message").textContent = "";
+}
+
+function guess(choice){
+
+    if(choice === current.answer){
+
+        correct++;
+
+        currentItem.successCount++;
+
+        if(currentItem.successCount > 2){
+            currentItem.successCount = 2;
+        }
+
+        document.getElementById("message").className =
+            "correct";
+
+        document.getElementById("message").textContent =
+            " Helyes! " + current.full;
+
+    }else{
+
+        wrong++;
+
+        currentItem.successCount = 0;
+
+        mistakes.push(current.full);
+
+        document.getElementById("message").className =
+            "wrong";
+
+        document.getElementById("message").textContent =
+            " Hibás! A helyes szó: " + current.full;
+    }
+
+    document.getElementById("correct").textContent =
+        correct;
+
+    document.getElementById("wrong").textContent =
+        wrong;
+
+    asked++;
+
+    setTimeout(nextQuestion,800);
+}
+
+function finishRound(){
+
+    document.getElementById("gameScreen").style.display =
+        "none";
+
+    document.getElementById("endScreen").style.display =
+        "block";
+
+    const percent =
+        Math.round(correct / deck.length * 100);
+
+    const learned =
+        words.filter(w => w.successCount >= 2).length;
+
+    const remaining =
+        words.length - learned;
+
+    const wholeProgress =
+        Math.round(
+            learned / words.length * 100
+        );
+
+    document.getElementById("summary").innerHTML =
+        `
+        <h3>${percent}%</h3>
+
+        Jó válaszok: <b>${correct}</b><br>
+        Rossz válaszok: <b>${wrong}</b><br><br>
+
+        Kész szavak: <b>${learned}</b><br>
+        Hátralévő szavak: <b>${remaining}</b><br>
+        Összes szó: <b>${words.length}</b><br><br>
+
+        Nagy kör állása:
+        <b>${wholeProgress}%</b>
+        `;
+
+    const bar =
+        document.getElementById("bigProgress");
+
+    bar.style.width =
+        wholeProgress + "%";
+
+    bar.textContent =
+        `${wholeProgress}% (${learned}/${words.length})`;
+
+    const ul =
+        document.getElementById("mistakes");
+
+    ul.innerHTML = "";
+
+    if(mistakes.length === 0){
+
+        ul.innerHTML =
+            "<li>Nem volt hibás válasz. </li>";
+
+    }else{
+
+        mistakes.forEach(word => {
+
+            const li =
+                document.createElement("li");
+
+            li.textContent = word;
+
+            ul.appendChild(li);
+        });
+    }
+}
+
+function finishWholeGame(){
+
+    document.getElementById("gameScreen").style.display =
+        "none";
+
+    document.getElementById("endScreen").style.display =
+        "block";
+
+    document.getElementById("summary").innerHTML =
+        `
+        <h2> Gratulálok!</h2>
+
+        Az összes szó
+        kétszer helyesen szerepelt.<br><br>
+
+        Kész szavak:
+        <b>${words.length}</b><br>
+
+        Hátralévő szavak:
+        <b>0</b>
+        `;
+
+    const bar =
+        document.getElementById("bigProgress");
+
+    bar.style.width = "100%";
+    bar.textContent = "100%";
+
+    document.getElementById("mistakes").innerHTML = "";
+}
+
+function restartWholeGame(){
+
+    words.forEach(w => {
+        w.successCount = 0;
+    });
+
+    startRound();
+}
+
+startRound();
+
+</script>
+
+</body>
+</html>
