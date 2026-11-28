@@ -4,122 +4,192 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LY vagy J?</title>
-
 <style>
 
+*{
+    box-sizing:border-box;
+}
+
 body{
-    font-family:Arial,sans-serif;
-    background:#eef2f7;
-    margin:0;
-    padding:20px;
-    text-align:center;
+    margin:0;
+    min-height:100vh;
+    padding:20px;
+    font-family:'Segoe UI',Arial,sans-serif;
+    background:
+        linear-gradient(
+            135deg,
+            #b3e5fc 0%,
+            #dff6ff 50%,
+            #ffffff 100%
+        );
 }
 
 .container{
-    max-width:900px;
-    margin:auto;
+    max-width:950px;
+    margin:20px auto;
+    background:white;
+    border-radius:30px;
+    padding:35px;
+    box-shadow:0 15px 40px rgba(0,0,0,.15);
 }
 
 h1{
-    color:#1f3c88;
+    margin-top:0;
+    color:#0d47a1;
+    font-size:3rem;
+    text-align:center;
 }
 
 .info{
-    display:flex;
-    justify-content:center;
-    gap:30px;
-    flex-wrap:wrap;
-    margin:20px 0;
-    font-size:1.1rem;
-    font-weight:bold;
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin:25px 0;
+}
+
+.info div{
+    background:#f5f7fb;
+    border-radius:16px;
+    padding:12px 22px;
+    min-width:145px;
+    font-size:1.1rem;
+    font-weight:700;
+    box-shadow:0 2px 8px rgba(0,0,0,.08);
 }
 
 #word{
-    font-size:3rem;
-    margin:50px 0;
-    min-height:80px;
-    font-weight:bold;
+    font-size:5rem;
+    font-weight:900;
+    color:#1a237e;
+    letter-spacing:8px;
+    margin:50px 0;
+    min-height:120px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+.buttonRow{
+    display:flex;
+    justify-content:center;
+    gap:25px;
+    flex-wrap:wrap;
 }
 
 button{
-    border:none;
-    border-radius:15px;
-    padding:20px 60px;
-    margin:10px;
-    cursor:pointer;
-    font-size:2rem;
-    font-weight:bold;
-}
-
-.ly{
-    background:#1976d2;
-    color:white;
-}
-
-.j{
-    background:#ef6c00;
-    color:white;
+    border:none;
+    border-radius:22px;
+    cursor:pointer;
+    transition:.2s;
+    font-weight:900;
 }
 
 button:hover{
-    transform:scale(1.05);
+    transform:translateY(-4px);
 }
 
-.correct{
-    color:green;
+button:active{
+    transform:translateY(2px);
 }
 
-.wrong{
-    color:red;
+.ly{
+    background:#1976d2;
+    color:white;
+    font-size:2.4rem;
+    padding:22px 65px;
+    box-shadow:0 8px 25px rgba(25,118,210,.4);
+}
+
+.j{
+    background:#f57c00;
+    color:white;
+    font-size:2.4rem;
+    padding:22px 65px;
+    box-shadow:0 8px 25px rgba(245,124,0,.4);
 }
 
 #message{
-    min-height:40px;
-    font-size:1.2rem;
+    min-height:55px;
+    margin-top:25px;
+    font-size:1.5rem;
+    font-weight:700;
+}
+
+.correct{
+    color:#2e7d32;
+}
+
+.wrong{
+    color:#c62828;
 }
 
 #endScreen{
-    display:none;
+    display:none;
 }
 
 .resultBox{
-    background:white;
-    padding:25px;
-    border-radius:20px;
-    box-shadow:0 0 15px rgba(0,0,0,.15);
+    background:white;
+    border-radius:25px;
+    padding:25px;
+}
+
+.resultBox h2{
+    color:#1565c0;
+    font-size:2.5rem;
+}
+
+#summary{
+    font-size:1.2rem;
+    line-height:1.8;
 }
 
 #mistakes{
-    text-align:left;
-    display:inline-block;
+    text-align:left;
+    max-width:500px;
+    margin:20px auto;
+}
+
+#mistakes li{
+    margin:5px 0;
 }
 
 .progressBar{
-    width:100%;
-    height:30px;
-    background:#ddd;
-    border-radius:15px;
-    overflow:hidden;
-    margin-top:15px;
+    width:100%;
+    height:36px;
+    background:#e0e0e0;
+    border-radius:18px;
+    overflow:hidden;
+    margin:20px 0;
 }
 
 .progressFill{
-    height:100%;
-    background:#4caf50;
-    color:white;
-    font-weight:bold;
-    line-height:30px;
-    text-align:center;
+    height:100%;
+    width:0%;
+    background:
+        linear-gradient(
+            90deg,
+            #43a047,
+            #66bb6a
+        );
+    color:white;
+    font-weight:700;
+    line-height:36px;
+    text-align:center;
+    transition:.5s;
 }
 
 .smallBtn{
-    background:#2e7d32;
-    color:white;
-    font-size:1rem;
-    padding:12px 25px;
+    background:#2e7d32;
+    color:white;
+    padding:14px 28px;
+    font-size:1rem;
+    margin:8px;
+    box-shadow:0 5px 10px rgba(0,0,0,.15);
 }
 
-</style>
+.smallBtn:last-child{
+    background:#
 </head>
 <body>
 
@@ -137,9 +207,9 @@ button:hover{
 
 <div id="word"></div>
 
-<div>
-    <button class="ly" onclick="guess('ly')">LY</button>
-    <button class="j" onclick="guess('j')">J</button>
+<div class="buttonRow">
+    <button class="ly" onclick="guess('ly')">LY</button>
+    <button class="j" onclick="guess('j')">J</button>
 </div>
 
 <div id="message"></div>
@@ -517,7 +587,7 @@ const WORDS = [
 {word:"ejt",answer:"j"},
 {word:"ejtőernyő",answer:"j"},
 {word:"eleje",answer:"j"},
-{word:"eljéje",answer:"j"},
+{word:"eléje",answer:"j"},
 {word:"éljen!",answer:"j"},
 {word:"fahéj",answer:"j"},
 {word:"faj",answer:"j"},
@@ -652,7 +722,7 @@ const WORDS = [
 {word:"szomjas",answer:"j"},
 {word:"táj",answer:"j"},
 {word:"tájékozódás",answer:"j"},
-{word:"tajtékozik",answer:"j"},
+{word:"tajtékzik",answer:"j"},
 {word:"talaj",answer:"j"},
 {word:"tarajos",answer:"j"},
 {word:"taréj",answer:"j"},
@@ -673,9 +743,9 @@ const WORDS = [
 {word:"újdonság",answer:"j"},
 {word:"újév",answer:"j"},
 {word:"újító",answer:"j"},
-{word:"ujj",answer:"jj"},
-{word:"ujjatlan",answer:"jj"},
-{word:"ujjnyi",answer:"jj"},
+{word:"ujj",answer:"j"},
+{word:"ujjatlan",answer:"j"},
+{word:"ujjnyi",answer:"j"},
 {word:"újra",answer:"j"},
 {word:"újság",answer:"j"},
 {word:"vaj",answer:"j"},
